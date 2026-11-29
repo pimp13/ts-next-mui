@@ -15,10 +15,7 @@ import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
 import { DataGrid, type GridColDef } from "@mui/x-data-grid";
 import AddIcon from "@mui/icons-material/Add";
-import {
-  useBuildings,
-  useCreateBuilding,
-} from "@/features/bms/hooks/use-bms";
+import { useBuildings, useCreateBuilding } from "@/features/bms/hooks/use-bms";
 import {
   chargeFormulaLabel,
   formatMoney,
@@ -123,7 +120,12 @@ export function BuildingsPage() {
         />
       </Box>
 
-      <Dialog open={open} onClose={() => setOpen(false)} fullWidth maxWidth="sm">
+      <Dialog
+        open={open}
+        onClose={() => setOpen(false)}
+        fullWidth
+        maxWidth="sm"
+      >
         <DialogTitle>ایجاد ساختمان</DialogTitle>
         <DialogContent>
           <Stack
@@ -151,10 +153,7 @@ export function BuildingsPage() {
               fullWidth
               value={form.watch("chargeFormula")}
               onChange={(e) =>
-                form.setValue(
-                  "chargeFormula",
-                  e.target.value as ChargeFormula,
-                )
+                form.setValue("chargeFormula", e.target.value as ChargeFormula)
               }
             >
               <MenuItem value="EQUAL">مساوی</MenuItem>

@@ -12,10 +12,7 @@ import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { useLogin } from "@/features/auth/hooks/use-auth";
-import {
-  loginSchema,
-  type LoginFormValues,
-} from "@/features/auth/schemas";
+import { loginSchema, type LoginFormValues } from "@/features/auth/schemas";
 
 function safeNextPath(value: string | null) {
   if (!value || !value.startsWith("/") || value.startsWith("//")) {

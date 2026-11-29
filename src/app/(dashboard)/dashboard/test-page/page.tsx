@@ -24,10 +24,24 @@ import {
   ListItemText,
   Tooltip,
   Skeleton,
+  Dialog,
+  DialogTitle,
+  DialogContent,
+  TextField,
+  DialogActions,
 } from "@mui/material";
 import { DropdownMenuExample } from "./components/dropdown-menu-example";
 import { useTest } from "./hooks/use-test";
 import { useArticlesFormTs } from "./hooks/use-articles-from-ts";
+import AddIcon from "@mui/icons-material/Add";
+import { useState } from "react";
+import { useForm } from "react-hook-form";
+import {
+  createArticleFormSchema,
+  CreateArticleFormSchema,
+} from "./schemas/create-form-schema";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useSnackbar } from "notistack";
 
 const bull = (
   <Box
@@ -38,10 +52,35 @@ const bull = (
   </Box>
 );
 
+type CreateArticleFormValues = {
+  title: string;
+  content: string;
+  isActive: boolean;
+};
+
 export default function TestPage() {
+  const { enqueueSnackbar } = useSnackbar();
+
   const { data: articles, isLoading: isLoadingArticles } = useTest();
   const { data: articlesFromTs, isLoading: isLoadingArticlesFromTs } =
     useArticlesFormTs();
+
+  const [createArticleOpenModal, setCreateArticleOpenModal] = useState(false);
+
+  const form = useForm<CreateArticleFormSchema>({
+    resolver: zodResolver(createArticleFormSchema),
+    defaultValues: {
+      content: "",
+      title: "",
+      isActive: false,
+    },
+  });
+
+  const createArticle = (values: CreateArticleFormValues) => {
+    console.log({ values });
+    enqueueSnackbar("مقاله با موفقیت ساخته شد.", { variant: "success" });
+    form.reset();
+  };
 
   const testPageTitle = "سلام به دنیا!";
 
@@ -189,6 +228,16 @@ export default function TestPage() {
             }),
         ]}
       >
+        <Stack direction="row" sx={{ justifyContent: "flex-end", mb: 2 }}>
+          <Button
+            variant="contained"
+            color="primary"
+            startIcon={<AddIcon />}
+            onClick={() => setCreateArticleOpenModal((prev) => !prev)}
+          >
+            ساخت مقاله با fastify
+          </Button>
+        </Stack>
         <Grid container spacing={2}>
           {isLoadingArticles
             ? Array.from({ length: 3 }).map((_, i) => (
@@ -269,7 +318,9 @@ export default function TestPage() {
       </Box>
 
       <DropdownMenuExample />
-      <Box sx={{ pb: 100 }} />
+
+      <Box sx={{ pb: 10 }} />
+
       <Box>
         <Typography variant="h2">Tooltip</Typography>
         <Tooltip title="This is tooltip">
@@ -278,6 +329,60 @@ export default function TestPage() {
           </Button>
         </Tooltip>
       </Box>
+
+      <Box></Box>
+
+      <Dialog
+        open={createArticleOpenModal}
+        onClose={() => setCreateArticleOpenModal(false)}
+        fullWidth
+        maxWidth="sm"
+      >
+        <DialogTitle>ایجاد مقاله برای fastify</DialogTitle>
+        <DialogContent>
+          <Stack
+            component="form"
+            id="article-create-form"
+            spacing={2}
+            sx={{ mt: 1 }}
+            onSubmit={form.handleSubmit((values) => {
+              createArticle(values);
+            })}
+          >
+            <TextField
+              label="عنوان مقاله"
+              fullWidth
+              autoFocus
+              error={Boolean(form.formState.errors.title)}
+              helperText={form.formState.errors.title?.message}
+              {...form.register("title")}
+            />
+            <TextField
+              label="محتوا و توضیحات"
+              fullWidth
+              multiline
+              minRows={3}
+              error={Boolean(form.formState.errors.content)}
+              helperText={form.formState.errors.content?.message}
+              {...form.register("content")}
+            />
+          </Stack>
+        </DialogContent>
+        <DialogActions sx={{ px: 3, pb: 2 }}>
+          <Button onClick={() => setCreateArticleOpenModal(false)}>
+            انصراف
+          </Button>
+          <Button
+            type="submit"
+            form="article-create-form"
+            variant="contained"
+            // disabled={createMutation.isPending}
+          >
+            {/* {createMutation.isPending ? "در حال ایجاد..." : "ایجاد"} */}
+            ساخت
+          </Button>
+        </DialogActions>
+      </Dialog>
     </Stack>
   );
 }
