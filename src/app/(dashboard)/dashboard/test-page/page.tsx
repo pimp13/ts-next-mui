@@ -27,6 +27,7 @@ import {
 } from "@mui/material";
 import { DropdownMenuExample } from "./components/dropdown-menu-example";
 import { useTest } from "./hooks/use-test";
+import { useArticlesFormTs } from "./hooks/use-articles-from-ts";
 
 const bull = (
   <Box
@@ -39,6 +40,8 @@ const bull = (
 
 export default function TestPage() {
   const { data: articles, isLoading: isLoadingArticles } = useTest();
+  const { data: articlesFromTs, isLoading: isLoadingArticlesFromTs } =
+    useArticlesFormTs();
 
   const testPageTitle = "سلام به دنیا!";
 
@@ -187,34 +190,40 @@ export default function TestPage() {
         ]}
       >
         <Grid container spacing={2}>
-          {Array.from({ length: 3 }).map((_, i) => (
-            <Grid key={i} size={{ xs: 12, sm: 6, md: 4, lg: 4 }}>
-              <Card>
-                <CardContent>
-                  <Typography
-                    gutterBottom
-                    sx={{ color: "text.secondary", fontSize: 14 }}
+          {isLoadingArticles
+            ? Array.from({ length: 3 }).map((_, i) => (
+                <Grid
+                  key={`skeleton-${i}`}
+                  size={{ xs: 12, sm: 6, md: 4, lg: 4 }}
+                >
+                  <Card
+                    sx={{
+                      height: "100%",
+                      display: "flex",
+                      flexDirection: "column",
+                    }}
                   >
-                    Word of the Day
-                  </Typography>
-                  <Typography variant="h5" component="div">
-                    be{bull}nev{bull}o{bull}lent
-                  </Typography>
-                  <Typography sx={{ color: "text.secondary", mb: 1.5 }}>
-                    adjective
-                  </Typography>
-                  <Typography variant="body2">
-                    well meaning and kindly.
-                    <br />
-                    {'"a benevolent smile"'}
-                  </Typography>
-                </CardContent>
-                <CardActions>
-                  <Button size="small">Learn More</Button>
-                </CardActions>
-              </Card>
-            </Grid>
-          ))}
+                    <CardContent>
+                      <Skeleton variant="rounded" height={200} />
+                      <Skeleton variant="text" width="60%" sx={{ mt: 1 }} />
+                      <Skeleton variant="text" width="90%" />
+                      <Skeleton variant="text" width="40%" />
+                    </CardContent>
+                    <CardActions sx={{ mt: "auto", p: 2 }}>
+                      <Skeleton variant="rectangular" width={100} height={36} />
+                    </CardActions>
+                  </Card>
+                </Grid>
+              ))
+            : articlesFromTs?.articles?.map((article) => (
+                <Grid key={article.id} size={{ xs: 12, sm: 6, md: 4, lg: 4 }}>
+                  <Card>
+                    <CardContent>
+                      <Typography variant="h5">{article.title}</Typography>
+                    </CardContent>
+                  </Card>
+                </Grid>
+              ))}
         </Grid>
       </Box>
 
