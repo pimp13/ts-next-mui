@@ -42,6 +42,7 @@ import {
 } from "./schemas/create-form-schema";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useSnackbar } from "notistack";
+import { useCreateArticle } from "./hooks/use-create-article";
 
 const bull = (
   <Box
@@ -67,6 +68,8 @@ export default function TestPage() {
 
   const [createArticleOpenModal, setCreateArticleOpenModal] = useState(false);
 
+  const createMutation = useCreateArticle();
+
   const form = useForm<CreateArticleFormSchema>({
     resolver: zodResolver(createArticleFormSchema),
     defaultValues: {
@@ -77,9 +80,12 @@ export default function TestPage() {
   });
 
   const createArticle = (values: CreateArticleFormValues) => {
-    console.log({ values });
-    enqueueSnackbar("مقاله با موفقیت ساخته شد.", { variant: "success" });
-    form.reset();
+    createMutation.mutate(values, {
+      onSuccess: () => {
+        form.reset();
+        setCreateArticleOpenModal(false);
+      },
+    });
   };
 
   const testPageTitle = "سلام به دنیا!";
@@ -345,9 +351,7 @@ export default function TestPage() {
             id="article-create-form"
             spacing={2}
             sx={{ mt: 1 }}
-            onSubmit={form.handleSubmit((values) => {
-              createArticle(values);
-            })}
+            onSubmit={form.handleSubmit((values) => createArticle(values))}
           >
             <TextField
               label="عنوان مقاله"
@@ -376,9 +380,9 @@ export default function TestPage() {
             type="submit"
             form="article-create-form"
             variant="contained"
-            // disabled={createMutation.isPending}
+            disabled={createMutation.isPending}
           >
-            {/* {createMutation.isPending ? "در حال ایجاد..." : "ایجاد"} */}
+            {createMutation.isPending ? "در حال ایجاد..." : "ایجاد"}
             ساخت
           </Button>
         </DialogActions>
