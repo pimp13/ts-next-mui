@@ -122,6 +122,12 @@ export default function TestPage() {
           />
         ),
       },
+      {
+        field: "createdAt",
+        headerName: "تاریخ ایجاد",
+        minWidth: 280,
+        valueGetter: (_v, row) => row.createdAt,
+      },
       // {
       //   field: "fixedFeePerUnit",
       //   headerName: "ثابت واحد",
@@ -413,7 +419,12 @@ export default function TestPage() {
         </Tooltip>
       </Box>
 
-      <Box sx={{ height: 480, width: "100%" }}>
+      <Box
+        sx={{
+          height: (articlesFromTs?.articles ?? []).length >= 10 ? 680 : 380,
+          width: "100%",
+        }}
+      >
         <DataGrid
           rows={articlesFromTs?.articles ?? []}
           columns={columns}
