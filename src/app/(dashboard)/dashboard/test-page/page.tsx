@@ -29,12 +29,13 @@ import {
   DialogContent,
   TextField,
   DialogActions,
+  Chip,
 } from "@mui/material";
 import { DropdownMenuExample } from "./components/dropdown-menu-example";
-import { useTest } from "./hooks/use-test";
-import { useArticlesFormTs } from "./hooks/use-articles-from-ts";
+import { Article, useTest } from "./hooks/use-test";
+import { ArticleFromTs, useArticlesFormTs } from "./hooks/use-articles-from-ts";
 import AddIcon from "@mui/icons-material/Add";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
 import {
   createArticleFormSchema,
@@ -43,6 +44,8 @@ import {
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useSnackbar } from "notistack";
 import { useCreateArticle } from "./hooks/use-create-article";
+import KeyboardArrowLeftIcon from "@mui/icons-material/KeyboardArrowLeft";
+import { DataGrid, GridColDef } from "@mui/x-data-grid";
 
 const bull = (
   <Box
@@ -89,6 +92,62 @@ export default function TestPage() {
   };
 
   const testPageTitle = "سلام به دنیا!";
+
+  const handleOk = () => {
+    enqueueSnackbar({ message: "سلام", variant: "success" });
+  };
+
+  const columns: GridColDef<ArticleFromTs>[] = useMemo(() => {
+    return [
+      {
+        field: "title",
+        headerName: "عنوان",
+        minWidth: 280,
+        valueGetter: (_v, row) => String(row.title).toUpperCase(),
+      },
+      {
+        field: "content",
+        headerName: "محتوا",
+        minWidth: 280,
+      },
+      {
+        field: "isActive",
+        headerName: "وضعیت",
+        minWidth: 280,
+        renderCell: (params) => (
+          <Chip
+            size="small"
+            label={params.value ? "فعال" : "غیرفعال"}
+            color={params.value ? "success" : "default"}
+          />
+        ),
+      },
+      // {
+      //   field: "fixedFeePerUnit",
+      //   headerName: "ثابت واحد",
+      //   width: 140,
+      //   valueGetter: (_v, row) => formatMoney(row.fixedFeePerUnit),
+      // },
+      // {
+      //   field: "unitCount",
+      //   headerName: "واحدها",
+      //   width: 100,
+      //   valueGetter: (_v, row) => row.unitCount ?? "—",
+      // },
+      // {
+      //   field: "isActive",
+      //   headerName: "وضعیت",
+      //   width: 110,
+      //   renderCell: (params) => (
+      //     <Chip
+      //       size="small"
+      //       label={params.value ? "فعال" : "غیرفعال"}
+      //       color={params.value ? "success" : "default"}
+      //     />
+      //   ),
+      // },
+    ];
+  }, []);
 
   return (
     <Stack spacing={2}>
@@ -274,7 +333,25 @@ export default function TestPage() {
                 <Grid key={article.id} size={{ xs: 12, sm: 6, md: 4, lg: 4 }}>
                   <Card>
                     <CardContent>
-                      <Typography variant="h5">{article.title}</Typography>
+                      <Stack
+                        direction="row"
+                        sx={{ justifyContent: "space-between" }}
+                      >
+                        <Stack>
+                          <Typography variant="h6">{article.title}</Typography>
+                          <Typography variant="subtitle2">
+                            {article.content}
+                          </Typography>
+                        </Stack>
+                        <Stack>
+                          <Button
+                            endIcon={<KeyboardArrowLeftIcon />}
+                            onClick={handleOk}
+                          >
+                            click me
+                          </Button>
+                        </Stack>
+                      </Stack>
                     </CardContent>
                   </Card>
                 </Grid>
@@ -336,7 +413,19 @@ export default function TestPage() {
         </Tooltip>
       </Box>
 
-      <Box></Box>
+      <Box sx={{ height: 480, width: "100%" }}>
+        <DataGrid
+          rows={articlesFromTs?.articles ?? []}
+          columns={columns}
+          loading={isLoadingArticlesFromTs}
+          getRowId={(row) => row.id}
+          pageSizeOptions={[5, 10]}
+          initialState={{
+            pagination: { paginationModel: { pageSize: 10, page: 0 } },
+          }}
+          disableRowSelectionOnClick
+        />
+      </Box>
 
       <Dialog
         open={createArticleOpenModal}
