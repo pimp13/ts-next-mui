@@ -467,7 +467,54 @@ export default function TestPage() {
           dignissimos enim culpa voluptatum incidunt id a consequatur officia,
           odio quis voluptas delectus?
         </Typography>
+
+        <Stack direction="row" spacing={2} sx={{ mt: 4 }}>
+          <Button variant="contained" color="primary">
+            Hello world
+          </Button>
+          <Button variant="contained" color="error">
+            Hello world
+          </Button>
+          <Button variant="contained" color="warning">
+            Hello world
+          </Button>
+          <Button variant="contained" color="info">
+            Hello world
+          </Button>
+          <Button variant="contained" color="success">
+            Hello world
+          </Button>
+          <Button variant="contained" color="secondary">
+            Hello world
+          </Button>
+          <Button variant="contained" color="inherit">
+            Hello world
+          </Button>
+          <Button variant="outlined" color="primary">
+            Hello world
+          </Button>
+          <Button variant="text" color="inherit">
+            Hello world
+          </Button>
+          <Button variant="outlined" color="success">
+            Hello world
+          </Button>
+        </Stack>
       </Box>
+
+      <Divider variant="middle" sx={{ py: 4 }} />
+
+      <Stack direction="row" spacing={2}>
+        <Card>
+          <CardContent>
+            <Typography variant="h6">لورم ایپسوم متن ساختگی </Typography>
+            <Typography variant="body1">
+              لورم ایپسوم متن ساختگی با تولید سادگی نامفهوم از صنعت چاپ و با
+              استفاده از طراحان گرافیک است
+            </Typography>
+          </CardContent>
+        </Card>
+      </Stack>
 
       <Dialog
         open={createArticleOpenModal}
