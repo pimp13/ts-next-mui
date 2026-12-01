@@ -438,6 +438,37 @@ export default function TestPage() {
         />
       </Box>
 
+      <Divider variant="middle" />
+
+      <Stack
+        direction="row"
+        sx={{ alignItems: "center", justifyContent: "center", gap: 1, pb: 10 }}
+      >
+        <AddIcon />
+        <Typography>
+          Lorem ipsum dolor sit, amet consectetur adipisicing elit. Reiciendis
+          ea cupiditate, velit suscipit fugiat at, fugit adipisci voluptates
+          quis beatae corporis ex nisi amet, commodi tenetur iure. Corporis,
+          atque impedit!
+        </Typography>
+        <AddIcon />
+      </Stack>
+
+      <Stack>
+        <Typography variant="caption">Hello world</Typography>
+      </Stack>
+
+      <Divider variant="middle" />
+
+      <Box>
+        <Typography>
+          Lorem ipsum dolor sit amet consectetur adipisicing elit. Rem,
+          distinctio quam reiciendis molestiae soluta sequi veritatis tempore
+          dignissimos enim culpa voluptatum incidunt id a consequatur officia,
+          odio quis voluptas delectus?
+        </Typography>
+      </Box>
+
       <Dialog
         open={createArticleOpenModal}
         onClose={() => setCreateArticleOpenModal(false)}
