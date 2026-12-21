@@ -32,12 +32,14 @@ import {
   Chip,
   CardActionArea,
   CardMedia,
+  useMediaQuery,
+  useTheme,
 } from "@mui/material";
 import { DropdownMenuExample } from "./components/dropdown-menu-example";
 import { Article, useTest } from "./hooks/use-test";
 import { ArticleFromTs, useArticlesFormTs } from "./hooks/use-articles-from-ts";
 import AddIcon from "@mui/icons-material/Add";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
 import {
   createArticleFormSchema,
@@ -65,6 +67,8 @@ type CreateArticleFormValues = {
 };
 
 export default function TestPage() {
+  const theme = useTheme();
+  const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
   const { enqueueSnackbar } = useSnackbar();
 
   const { data: articles, isLoading: isLoadingArticles } = useTest();
@@ -77,11 +81,17 @@ export default function TestPage() {
     age: number;
     isActive: boolean;
     createdAt: string;
-  } | null>(
-    localStorage.getItem("test-page-click-me")
-      ? JSON.parse(localStorage.getItem("test-page-click-me") ?? "{}")
-      : null,
-  );
+  } | null>(null);
+
+  useEffect(() => {
+    const raw = window.localStorage.getItem("test-page-click-me");
+    if (!raw) return;
+    try {
+      setLocalStorageData(JSON.parse(raw));
+    } catch {
+      setLocalStorageData(null);
+    }
+  }, []);
 
   const createMutation = useCreateArticle();
 
@@ -114,18 +124,21 @@ export default function TestPage() {
       {
         field: "title",
         headerName: "عنوان",
-        minWidth: 280,
+        flex: 1,
+        minWidth: 140,
         valueGetter: (_v, row) => String(row.title).toUpperCase(),
       },
       {
         field: "content",
         headerName: "محتوا",
-        minWidth: 280,
+        flex: 1,
+        minWidth: 160,
       },
       {
         field: "isActive",
         headerName: "وضعیت",
-        minWidth: 280,
+        width: 110,
+        minWidth: 100,
         renderCell: (params) => (
           <Chip
             size="small"
@@ -137,7 +150,8 @@ export default function TestPage() {
       {
         field: "createdAt",
         headerName: "تاریخ ایجاد",
-        minWidth: 280,
+        flex: 1,
+        minWidth: 140,
         valueGetter: (_v, row) => row.createdAt,
       },
       // {
@@ -184,20 +198,29 @@ export default function TestPage() {
   };
 
   return (
-    <Stack spacing={2}>
+    <Stack spacing={{ xs: 1.5, sm: 2 }} sx={{ minWidth: 0, width: "100%" }}>
       <Box>
         <Typography
           variant="h2"
-          sx={{ fontSize: "1.5rem", fontWeight: 500, mb: 1 }}
+          sx={{
+            fontSize: { xs: "1.25rem", sm: "1.5rem" },
+            fontWeight: 500,
+            mb: 1,
+            wordBreak: "break-word",
+          }}
         >
           {testPageTitle}
         </Typography>
-        <Typography>
+        <Typography sx={{ wordBreak: "break-word" }}>
           لورم ایپسوم متن ساختگی با تولید سادگی نامفهوم از صنعت چاپ و با استفاده
           از طراحان گرافیک است چاپگرها و متون بلکه روزنامه و مجله در ستون و
           سطرآنچنان که لازم است و برای شرایط فعلی تکنولوژی مورد نیاز{" "}
         </Typography>
-        <Typography variant="caption" color="secondary">
+        <Typography
+          variant="caption"
+          color="secondary"
+          sx={{ display: "block" }}
+        >
           لورم ایپسوم متن ساختگی با تولید سادگی نامفهوم از صنعت چاپ و با استفاده
           از طراحان گرافیک است
         </Typography>
@@ -205,19 +228,36 @@ export default function TestPage() {
 
       <Divider variant="middle" />
 
-      <Stack direction="row" spacing={3}>
-        <Button variant="contained" color="info" onClick={handleClickMe}>
+      <Stack
+        direction={{ xs: "column", sm: "row" }}
+        spacing={{ xs: 1.5, sm: 3 }}
+        sx={{ alignItems: { xs: "stretch", sm: "center" }, minWidth: 0 }}
+      >
+        <Button
+          variant="contained"
+          color="info"
+          onClick={handleClickMe}
+          sx={{ width: { xs: "100%", sm: "auto" }, flexShrink: 0 }}
+        >
           کلیک بکن
         </Button>
 
         <Stack
-          spacing={3}
-          direction="row-reverse"
-          sx={{ alignItems: "center" }}
+          spacing={{ xs: 0.5, sm: 3 }}
+          direction={{ xs: "column", sm: "row-reverse" }}
+          sx={{
+            alignItems: { xs: "flex-start", sm: "center" },
+            minWidth: 0,
+            flexWrap: "wrap",
+          }}
         >
-          <Typography>{localStorageData?.name}</Typography>
+          <Typography sx={{ wordBreak: "break-word" }}>
+            {localStorageData?.name}
+          </Typography>
           <Typography>{localStorageData?.age}</Typography>
-          <Typography>{localStorageData?.createdAt}</Typography>
+          <Typography sx={{ wordBreak: "break-all" }}>
+            {localStorageData?.createdAt}
+          </Typography>
         </Stack>
       </Stack>
 
@@ -273,8 +313,9 @@ export default function TestPage() {
               "rgba(147, 197, 253, 0.25)",
               "#F8FAFC",
             ),
-            padding: 3,
+            padding: { xs: 1.5, sm: 3 },
             borderRadius: 2,
+            minWidth: 0,
           },
           (theme) =>
             theme.applyStyles("dark", {
@@ -365,9 +406,10 @@ export default function TestPage() {
       <Box
         sx={[
           {
-            minHeight: 300,
+            minHeight: { xs: "auto", sm: 300 },
             borderRadius: 3,
-            p: 3,
+            p: { xs: 1.5, sm: 3 },
+            minWidth: 0,
 
             // Light Mode
             background: createAuroraGradient(
@@ -387,12 +429,19 @@ export default function TestPage() {
             }),
         ]}
       >
-        <Stack direction="row" sx={{ justifyContent: "flex-end", mb: 2 }}>
+        <Stack
+          direction="row"
+          sx={{
+            justifyContent: { xs: "stretch", sm: "flex-end" },
+            mb: 2,
+          }}
+        >
           <Button
             variant="contained"
             color="primary"
             startIcon={<AddIcon />}
             onClick={() => setCreateArticleOpenModal((prev) => !prev)}
+            sx={{ width: { xs: "100%", sm: "auto" } }}
           >
             ساخت مقاله با fastify
           </Button>
@@ -428,23 +477,38 @@ export default function TestPage() {
                   <Card>
                     <CardContent>
                       <Stack
-                        direction="row"
-                        sx={{ justifyContent: "space-between" }}
+                        direction={{ xs: "column", sm: "row" }}
+                        spacing={1}
+                        sx={{
+                          justifyContent: "space-between",
+                          alignItems: { xs: "stretch", sm: "flex-start" },
+                          minWidth: 0,
+                        }}
                       >
-                        <Stack>
-                          <Typography variant="h6">{article.title}</Typography>
-                          <Typography variant="subtitle2">
+                        <Stack sx={{ minWidth: 0 }}>
+                          <Typography
+                            variant="h6"
+                            sx={{ wordBreak: "break-word" }}
+                          >
+                            {article.title}
+                          </Typography>
+                          <Typography
+                            variant="subtitle2"
+                            sx={{ wordBreak: "break-word" }}
+                          >
                             {article.content}
                           </Typography>
                         </Stack>
-                        <Stack>
-                          <Button
-                            endIcon={<KeyboardArrowLeftIcon />}
-                            onClick={handleOk}
-                          >
-                            click me
-                          </Button>
-                        </Stack>
+                        <Button
+                          endIcon={<KeyboardArrowLeftIcon />}
+                          onClick={handleOk}
+                          sx={{
+                            alignSelf: { xs: "stretch", sm: "flex-start" },
+                            flexShrink: 0,
+                          }}
+                        >
+                          click me
+                        </Button>
                       </Stack>
                     </CardContent>
                   </Card>
@@ -453,8 +517,8 @@ export default function TestPage() {
         </Grid>
       </Box>
 
-      <Box>
-        <Paper sx={{ width: 320, maxWidth: "100%" }}>
+      <Box sx={{ minWidth: 0 }}>
+        <Paper sx={{ width: { xs: "100%", sm: 320 }, maxWidth: "100%" }}>
           <MenuList>
             <MenuItem>
               <ListItemIcon>
@@ -496,10 +560,15 @@ export default function TestPage() {
 
       <DropdownMenuExample />
 
-      <Box sx={{ pb: 10 }} />
+      <Box sx={{ pb: { xs: 4, sm: 10 } }} />
 
       <Box>
-        <Typography variant="h2">Tooltip</Typography>
+        <Typography
+          variant="h2"
+          sx={{ fontSize: { xs: "1.5rem", sm: "2rem" } }}
+        >
+          Tooltip
+        </Typography>
         <Tooltip title="This is tooltip">
           <Button variant="contained" color="primary">
             Tooltip
@@ -511,6 +580,8 @@ export default function TestPage() {
         sx={{
           height: (articlesFromTs?.articles ?? []).length >= 10 ? 680 : 380,
           width: "100%",
+          minWidth: 0,
+          overflowX: "auto",
         }}
       >
         <DataGrid
@@ -520,26 +591,42 @@ export default function TestPage() {
           getRowId={(row) => row.id}
           pageSizeOptions={[5, 10]}
           initialState={{
-            pagination: { paginationModel: { pageSize: 10, page: 0 } },
+            pagination: {
+              paginationModel: { pageSize: isMobile ? 5 : 10, page: 0 },
+            },
           }}
           disableRowSelectionOnClick
+          density={isMobile ? "compact" : "standard"}
+          columnVisibilityModel={
+            isMobile ? { content: false, createdAt: false } : undefined
+          }
+          sx={{
+            minWidth: 0,
+            "& .MuiDataGrid-cell": { whiteSpace: "nowrap" },
+          }}
         />
       </Box>
 
       <Divider variant="middle" />
 
       <Stack
-        direction="row"
-        sx={{ alignItems: "center", justifyContent: "center", gap: 1, pb: 10 }}
+        direction={{ xs: "column", sm: "row" }}
+        sx={{
+          alignItems: "center",
+          justifyContent: "center",
+          gap: 1,
+          pb: { xs: 4, sm: 10 },
+          textAlign: { xs: "center", sm: "start" },
+        }}
       >
-        <AddIcon />
-        <Typography>
+        <AddIcon sx={{ display: { xs: "none", sm: "block" } }} />
+        <Typography sx={{ wordBreak: "break-word", minWidth: 0 }}>
           Lorem ipsum dolor sit, amet consectetur adipisicing elit. Reiciendis
           ea cupiditate, velit suscipit fugiat at, fugit adipisci voluptates
           quis beatae corporis ex nisi amet, commodi tenetur iure. Corporis,
           atque impedit!
         </Typography>
-        <AddIcon />
+        <AddIcon sx={{ display: { xs: "none", sm: "block" } }} />
       </Stack>
 
       <Stack>
@@ -556,7 +643,18 @@ export default function TestPage() {
           odio quis voluptas delectus?
         </Typography>
 
-        <Stack direction="row" spacing={2} sx={{ mt: 4 }}>
+        <Stack
+          direction="row"
+          spacing={1}
+          useFlexGap
+          sx={{
+            mt: 4,
+            flexWrap: "wrap",
+            "& > .MuiButton-root": {
+              width: { xs: "100%", sm: "auto" },
+            },
+          }}
+        >
           <Button variant="contained" color="primary">
             Hello world
           </Button>
@@ -592,27 +690,31 @@ export default function TestPage() {
 
       <Divider variant="middle" sx={{ py: 4 }} />
 
-      <Stack direction="row" spacing={2}>
-        <Card>
-          <CardContent>
-            <Typography variant="h6">لورم ایپسوم متن ساختگی </Typography>
-            <Typography variant="body1">
-              لورم ایپسوم متن ساختگی با تولید سادگی نامفهوم از صنعت چاپ و با
-              استفاده از طراحان گرافیک است
-            </Typography>
-          </CardContent>
-        </Card>
+      <Grid container spacing={2}>
+        <Grid size={{ xs: 12, sm: 6 }}>
+          <Card sx={{ height: "100%" }}>
+            <CardContent>
+              <Typography variant="h6">لورم ایپسوم متن ساختگی </Typography>
+              <Typography variant="body1">
+                لورم ایپسوم متن ساختگی با تولید سادگی نامفهوم از صنعت چاپ و با
+                استفاده از طراحان گرافیک است
+              </Typography>
+            </CardContent>
+          </Card>
+        </Grid>
 
-        <Card>
-          <CardContent>
-            <Typography variant="h6">لورم ایپسوم متن ساختگی </Typography>
-            <Typography variant="body1">
-              لورم ایپسوم متن ساختگی با تولید سادگی نامفهوم از صنعت چاپ و با
-              استفاده از طراحان گرافیک است
-            </Typography>
-          </CardContent>
-        </Card>
-      </Stack>
+        <Grid size={{ xs: 12, sm: 6 }}>
+          <Card sx={{ height: "100%" }}>
+            <CardContent>
+              <Typography variant="h6">لورم ایپسوم متن ساختگی </Typography>
+              <Typography variant="body1">
+                لورم ایپسوم متن ساختگی با تولید سادگی نامفهوم از صنعت چاپ و با
+                استفاده از طراحان گرافیک است
+              </Typography>
+            </CardContent>
+          </Card>
+        </Grid>
+      </Grid>
 
       <Divider variant="middle" sx={{ py: 4 }} />
 
@@ -621,6 +723,7 @@ export default function TestPage() {
         onClose={() => setCreateArticleOpenModal(false)}
         fullWidth
         maxWidth="sm"
+        fullScreen={isMobile}
       >
         <DialogTitle>ایجاد مقاله برای fastify</DialogTitle>
         <DialogContent>

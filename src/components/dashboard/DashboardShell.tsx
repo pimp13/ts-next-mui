@@ -176,7 +176,13 @@ export function DashboardShell({
               {title}
             </Typography>
             {description ? (
-              <Typography variant="caption" sx={{ color: "text.secondary" }}>
+              <Typography
+                variant="caption"
+                sx={{
+                  color: "text.secondary",
+                  display: { xs: "none", sm: "block" },
+                }}
+              >
                 {description}
               </Typography>
             ) : null}
@@ -225,7 +231,8 @@ export function DashboardShell({
         component="main"
         sx={{
           flexGrow: 1,
-          width: { md: `calc(100% - ${DRAWER_WIDTH}px)` },
+          minWidth: 0,
+          width: { xs: "100%", md: `calc(100% - ${DRAWER_WIDTH}px)` },
           bgcolor: "background.default",
         }}
       >
