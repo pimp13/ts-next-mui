@@ -70,6 +70,16 @@ export default function TestPage() {
     useArticlesFormTs();
 
   const [createArticleOpenModal, setCreateArticleOpenModal] = useState(false);
+  const [localStorageData, setLocalStorageData] = useState<{
+    name: string;
+    age: number;
+    isActive: boolean;
+    createdAt: string;
+  } | null>(
+    localStorage.getItem("test-page-click-me")
+      ? JSON.parse(localStorage.getItem("test-page-click-me") ?? "{}")
+      : null,
+  );
 
   const createMutation = useCreateArticle();
 
@@ -155,6 +165,22 @@ export default function TestPage() {
     ];
   }, []);
 
+  const handleClickMe = () => {
+    enqueueSnackbar({ message: "سلام", variant: "success" });
+    localStorage.setItem(
+      "test-page-click-me",
+      JSON.stringify({
+        name: "HelloWorld",
+        age: 22,
+        isActive: true,
+        createdAt: new Date().toISOString(),
+      }),
+    );
+    setLocalStorageData(
+      JSON.parse(localStorage.getItem("test-page-click-me") ?? "{}"),
+    );
+  };
+
   return (
     <Stack spacing={2}>
       <Box>
@@ -174,6 +200,24 @@ export default function TestPage() {
           از طراحان گرافیک است
         </Typography>
       </Box>
+
+      <Divider variant="middle" />
+
+      <Stack direction="row" spacing={3}>
+        <Button variant="contained" color="info" onClick={handleClickMe}>
+          کلیک بکن
+        </Button>
+
+        <Stack
+          spacing={3}
+          direction="row-reverse"
+          sx={{ alignItems: "center" }}
+        >
+          <Typography>{localStorageData?.name}</Typography>
+          <Typography>{localStorageData?.age}</Typography>
+          <Typography>{localStorageData?.createdAt}</Typography>
+        </Stack>
+      </Stack>
 
       <Divider variant="middle" />
 
