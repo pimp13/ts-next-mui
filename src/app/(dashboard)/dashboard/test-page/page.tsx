@@ -514,7 +514,19 @@ export default function TestPage() {
             </Typography>
           </CardContent>
         </Card>
+
+        <Card>
+          <CardContent>
+            <Typography variant="h6">لورم ایپسوم متن ساختگی </Typography>
+            <Typography variant="body1">
+              لورم ایپسوم متن ساختگی با تولید سادگی نامفهوم از صنعت چاپ و با
+              استفاده از طراحان گرافیک است
+            </Typography>
+          </CardContent>
+        </Card>
       </Stack>
+
+      <Divider variant="middle" sx={{ py: 4 }} />
 
       <Dialog
         open={createArticleOpenModal}
