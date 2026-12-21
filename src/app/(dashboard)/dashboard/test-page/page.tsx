@@ -30,6 +30,8 @@ import {
   TextField,
   DialogActions,
   Chip,
+  CardActionArea,
+  CardMedia,
 } from "@mui/material";
 import { DropdownMenuExample } from "./components/dropdown-menu-example";
 import { Article, useTest } from "./hooks/use-test";
@@ -217,6 +219,48 @@ export default function TestPage() {
           <Typography>{localStorageData?.age}</Typography>
           <Typography>{localStorageData?.createdAt}</Typography>
         </Stack>
+      </Stack>
+
+      <Stack>
+        <Grid container spacing={2.5}>
+          {Array.from({ length: 6 }).map((_, i) => (
+            <Grid key={i} size={{ xs: 12, sm: 6, md: 4, lg: 4, xl: 2 }}>
+              <Card>
+                <CardActionArea>
+                  <CardMedia
+                    component="img"
+                    height="140"
+                    image="https://mui.com/static/images/cards/contemplative-reptile.jpg"
+                    alt="green iguana"
+                  />
+                  <CardContent>
+                    <Typography
+                      gutterBottom
+                      variant="h2"
+                      sx={{ fontSize: "1.2rem", fontWeight: 400 }}
+                      component="div"
+                    >
+                      لورم ایپسوم متن ساختگی با تولید سادگی نامفهوم از صنعت چاپ
+                    </Typography>
+                    <Typography
+                      variant="body2"
+                      sx={{ color: "text.secondary" }}
+                    >
+                      لورم ایپسوم متن ساختگی با تولید سادگی نامفهوم از صنعت چاپ
+                      و با استفادون و سطرآنچنان که لازم است و برای شرایط فعلی
+                      تکنولوژی مورد نیاز...
+                    </Typography>
+                  </CardContent>
+                </CardActionArea>
+                <CardActions>
+                  <Button size="small" color="primary">
+                    ادامه ...
+                  </Button>
+                </CardActions>
+              </Card>
+            </Grid>
+          ))}
+        </Grid>
       </Stack>
 
       <Divider variant="middle" />
